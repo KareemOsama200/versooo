@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Terms of Service - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <h1 class="text-4xl font-bold text-gray-900 mb-8">Terms of Service</h1>
+        
+        <div class="bg-white rounded-lg shadow-sm p-8 prose max-w-none">
+            <p class="text-gray-600 mb-6">Last updated: {{ moment().format('MMMM DD, YYYY') }}</p>
+            
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">1. Agreement to Terms</h2>
+            <p class="text-gray-600 mb-6">
+                By accessing and using {{ get_site_settings().site_name }}, you agree to be bound by these Terms of Service and all applicable laws and regulations.
+            </p>
+            
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">2. Use License</h2>
+            <p class="text-gray-600 mb-6">
+                Permission is granted to temporarily download one copy of the materials on {{ get_site_settings().site_name }} for personal, non-commercial transitory viewing only.
+            </p>
+            
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">3. Product Information</h2>
+            <p class="text-gray-600 mb-6">
+                We strive to provide accurate product information, but we do not warrant that product descriptions or other content is accurate, complete, reliable, current, or error-free.
+            </p>
+            
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">4. Privacy Policy</h2>
+            <p class="text-gray-600 mb-6">
+                Your privacy is important to us. Please review our Privacy Policy, which also governs your use of the Service.
+            </p>
+            
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">5. Contact Information</h2>
+            <p class="text-gray-600">
+                If you have any questions about these Terms of Service, please contact us at our <a href="{{ url_for('main.contact') }}" class="text-accent hover:underline">contact page</a>.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

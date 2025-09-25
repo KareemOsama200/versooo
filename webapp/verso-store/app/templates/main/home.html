@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient text-white relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div class="text-left">
+                <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-6">
+                    Discover Your 
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-gold">Style</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-8 max-w-lg">
+                    Premium fashion meets unbeatable prices. Find your perfect look from our curated collection of trending styles.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <a href="{{ url_for('main.shop', filter='new') }}" class="btn-primary">
+                        Shop New Arrivals
+                    </a>
+                    <a href="{{ url_for('main.shop') }}" class="btn-secondary bg-transparent text-white border-white hover:bg-white hover:text-primary">
+                        Browse All
+                    </a>
+                </div>
+            </div>
+            <div class="hidden lg:block relative">
+                <div class="w-full h-96 bg-gradient-to-br from-accent/20 to-gold/20 rounded-2xl flex items-center justify-center">
+                    <div class="text-center">
+                        <div class="w-32 h-32 bg-white/20 rounded-full mx-auto mb-4 flex items-center justify-center">
+                            <svg class="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-lg font-medium">Fashion Forward</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Decorative elements -->
+    <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-accent/10 to-transparent"></div>
+    <div class="absolute bottom-0 left-0 w-1/4 h-1/2 bg-gradient-to-tr from-gold/10 to-transparent"></div>
+</section>
+
+<!-- Featured Categories -->
+{% if categories %}
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Shop by Category</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                Discover our carefully curated collections designed for every style and occasion.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {% for category in categories %}
+            <a href="{{ url_for('main.collection', slug=category.slug) }}" 
+               class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 h-64 flex items-end">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+                <div class="relative z-10 p-6 text-white">
+                    <h3 class="text-2xl font-bold mb-2">{{ category.name }}</h3>
+                    <p class="text-gray-200">{{ category.description or 'Explore collection' }}</p>
+                    <div class="mt-3 inline-flex items-center text-sm font-medium">
+                        Shop Now
+                        <svg class="ml-2 w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- New Arrivals -->
+{% if new_arrivals %}
+<section class="py-16 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center mb-12">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-900 mb-4">New Arrivals</h2>
+                <p class="text-lg text-gray-600">
+                    Fresh styles just dropped. Be the first to rock the latest trends.
+                </p>
+            </div>
+            <a href="{{ url_for('main.shop', sort='newest') }}" class="hidden sm:block btn-secondary">
+                View All
+            </a>
+        </div>
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {% for product in new_arrivals %}
+            <div class="product-card bg-white rounded-lg overflow-hidden shadow-card">
+                <div class="aspect-[4/5] bg-gray-200 relative group overflow-hidden">
+                    {% if product.get_main_image() %}
+                        <img src="{{ product.get_main_image() }}" 
+                             alt="{{ product.name }}" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gray-100">
+                            <svg class="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Badges -->
+                    <div class="absolute top-2 left-2 flex flex-col gap-1">
+                        {% if product.is_new %}
+                            <span class="bg-accent text-white text-xs px-2 py-1 rounded-full font-medium">NEW</span>
+                        {% endif %}
+                        {% if product.has_discount %}
+                            <span class="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                                -{{ product.discount_percentage }}%
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="absolute top-2 right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button class="p-2 bg-white rounded-full shadow-md hover:shadow-lg transition-shadow">
+                            <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="p-4">
+                    <h3 class="font-semibold text-gray-900 mb-1 truncate">{{ product.name }}</h3>
+                    <p class="text-sm text-gray-500 mb-3 line-clamp-2">{{ product.short_description or product.description[:60] + '...' if product.description and product.description|length > 60 else product.description }}</p>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-bold text-gray-900">${{ "%.2f"|format(product.price) }}</span>
+                            {% if product.compare_at_price and product.compare_at_price > product.price %}
+                                <span class="text-sm text-gray-500 line-through">${{ "%.2f"|format(product.compare_at_price) }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        {% if product.variants.first() %}
+                            <button onclick="addToCart({{ product.variants.first().id }})" 
+                                    class="text-accent hover:text-red-600 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5-6m0 0h15.5M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6"></path>
+                                </svg>
+                            </button>
+                        {% endif %}
+                    </div>
+                    
+                    <a href="{{ url_for('main.product_detail', slug=product.slug) }}" 
+                       class="mt-3 w-full btn-secondary text-center block">
+                        View Details
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-8 sm:hidden">
+            <a href="{{ url_for('main.shop', sort='newest') }}" class="btn-primary">
+                View All Products
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-gray-900 mb-4">Featured Products</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                Hand-picked favorites that our customers love. Quality pieces that define your style.
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for product in featured_products[:6] %}
+            <div class="product-card bg-white rounded-xl overflow-hidden shadow-card">
+                <div class="aspect-[4/3] bg-gray-200 relative group overflow-hidden">
+                    {% if product.get_main_image() %}
+                        <img src="{{ product.get_main_image() }}" 
+                             alt="{{ product.name }}" 
+                             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-300">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center bg-gray-100">
+                            <svg class="w-16 h-16 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Badges -->
+                    <div class="absolute top-3 left-3 flex flex-col gap-2">
+                        {% if product.is_new %}
+                            <span class="bg-accent text-white text-xs px-3 py-1 rounded-full font-medium">NEW</span>
+                        {% endif %}
+                        {% if product.has_discount %}
+                            <span class="bg-green-500 text-white text-xs px-3 py-1 rounded-full font-medium">
+                                -{{ product.discount_percentage }}%
+                            </span>
+                        {% endif %}
+                        <span class="bg-gold text-white text-xs px-3 py-1 rounded-full font-medium">FEATURED</span>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <h3 class="text-xl font-bold text-gray-900 mb-2">{{ product.name }}</h3>
+                    <p class="text-gray-600 mb-4 line-clamp-2">{{ product.short_description or product.description[:100] + '...' if product.description and product.description|length > 100 else product.description }}</p>
+                    
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-2xl font-bold text-gray-900">${{ "%.2f"|format(product.price) }}</span>
+                            {% if product.compare_at_price and product.compare_at_price > product.price %}
+                                <span class="text-lg text-gray-500 line-through">${{ "%.2f"|format(product.compare_at_price) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <a href="{{ url_for('main.product_detail', slug=product.slug) }}" 
+                           class="flex-1 btn-secondary text-center">
+                            View Details
+                        </a>
+                        {% if product.variants.first() %}
+                            <button onclick="addToCart({{ product.variants.first().id }})" 
+                                    class="px-4 py-2 bg-accent text-white rounded-md hover:bg-red-600 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5-6m0 0h15.5M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6"></path>
+                                </svg>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Trust Section -->
+<section class="py-16 bg-gray-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+            <div>
+                <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Free Shipping</h3>
+                <p class="text-gray-400">Free shipping on orders over $50</p>
+            </div>
+            
+            <div>
+                <div class="w-16 h-16 bg-gold rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Quality Guarantee</h3>
+                <p class="text-gray-400">Premium materials and craftsmanship</p>
+            </div>
+            
+            <div>
+                <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold mb-2">Easy Returns</h3>
+                <p class="text-gray-400">30-day return policy, no questions asked</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 hero-gradient text-white">
+    <div class="max-w-4xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+        <h2 class="text-4xl md:text-5xl font-bold mb-6">
+            Ready to Upgrade Your Wardrobe?
+        </h2>
+        <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+            Join thousands of satisfied customers who have transformed their style with our premium collection.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="{{ url_for('main.shop') }}" class="btn-primary bg-accent hover:bg-red-600">
+                Start Shopping
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn-secondary bg-transparent text-white border-white hover:bg-white hover:text-primary">
+                Create Account
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

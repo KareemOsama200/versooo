@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block title %}Shop - {{ super() }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Shop All Products</h1>
+                    <p class="mt-2 text-gray-600">Discover our complete collection of premium fashion</p>
+                </div>
+                <div class="mt-4 md:mt-0">
+                    <span class="text-sm text-gray-500">
+                        {{ products.total }} products found
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="lg:grid lg:grid-cols-4 lg:gap-8">
+            <!-- Filters Sidebar -->
+            <div class="hidden lg:block">
+                <div class="bg-white rounded-lg shadow-sm p-6 sticky top-24">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Filters</h3>
+                    
+                    <form method="GET" action="{{ url_for('main.shop') }}">
+                        <!-- Sort -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
+                            <select name="sort" class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/30" onchange="this.form.submit()">
+                                <option value="newest" {{ 'selected' if current_filters.sort == 'newest' else '' }}>Newest</option>
+                                <option value="price_asc" {{ 'selected' if current_filters.sort == 'price_asc' else '' }}>Price: Low to High</option>
+                                <option value="price_desc" {{ 'selected' if current_filters.sort == 'price_desc' else '' }}>Price: High to Low</option>
+                                <option value="name" {{ 'selected' if current_filters.sort == 'name' else '' }}>Name A-Z</option>
+                            </select>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Price Range</label>
+                            <div class="flex gap-2">
+                                <input type="number" name="min_price" placeholder="Min" 
+                                       value="{{ current_filters.min_price or '' }}"
+                                       class="flex-1 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/30">
+                                <input type="number" name="max_price" placeholder="Max" 
+                                       value="{{ current_filters.max_price or '' }}"
+                                       class="flex-1 border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent/30">
+                            </div>
+                        </div>
+
+                        <!-- Categories -->
+                        {% if categories %}
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Categories</label>
+                            <div class="space-y-2">
+                                {% for category in categories %}
+                                <label class="flex items-center">
+                                    <input type="radio" name="category" value="{{ category.slug }}" 
+                                           {{ 'checked' if current_filters.category == category.slug else '' }}
+                                           class="text-accent focus:ring-accent/30">
+                                    <span class="ml-2 text-sm text-gray-700">{{ category.name }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Sizes -->
+                        {% if available_sizes %}
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Sizes</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                {% for size in available_sizes %}
+                                <label class="flex items-center justify-center border border-gray-300 rounded-md py-2 text-sm hover:border-accent cursor-pointer">
+                                    <input type="checkbox" name="size" value="{{ size }}" 
+                                           {{ 'checked' if size in current_filters.sizes else '' }}
+                                           class="sr-only">
+                                    <span class="text-gray-700">{{ size }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Colors -->
+                        {% if available_colors %}
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Colors</label>
+                            <div class="flex flex-wrap gap-2">
+                                {% for color in available_colors %}
+                                <label class="flex items-center">
+                                    <input type="checkbox" name="color" value="{{ color }}" 
+                                           {{ 'checked' if color in current_filters.colors else '' }}
+                                           class="text-accent focus:ring-accent/30">
+                                    <span class="ml-2 text-sm text-gray-700 capitalize">{{ color }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <button type="submit" class="w-full btn-primary">Apply Filters</button>
+                        <a href="{{ url_for('main.shop') }}" class="block w-full text-center mt-2 text-sm text-gray-500 hover:text-accent">Clear All</a>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Products Grid -->
+            <div class="lg:col-span-3">
+                {% if products.items %}
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+                        {% for product in products.items %}
+                        <div class="product-card bg-white rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                            <div class="aspect-[4/5] bg-gray-200 relative group overflow-hidden">
+                                {% if product.get_main_image() %}
+                                    <img src="{{ product.get_main_image() }}" 
+                                         alt="{{ product.name }}" 
+                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                                {% else %}
+                                    <div class="w-full h-full flex items-center justify-center bg-gray-100">
+                                        <svg class="w-12 h-12 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                        </svg>
+                                    </div>
+                                {% endif %}
+                                
+                                <!-- Badges -->
+                                <div class="absolute top-2 left-2 flex flex-col gap-1">
+                                    {% if product.is_new %}
+                                        <span class="bg-accent text-white text-xs px-2 py-1 rounded-full font-medium">NEW</span>
+                                    {% endif %}
+                                    {% if product.has_discount %}
+                                        <span class="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                                            -{{ product.discount_percentage }}%
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Quick actions -->
+                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button class="p-2 bg-white rounded-full shadow-md hover:shadow-lg transition-shadow">
+                                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4">
+                                <h3 class="font-semibold text-gray-900 mb-1 truncate">{{ product.name }}</h3>
+                                <p class="text-sm text-gray-500 mb-3 line-clamp-2">
+                                    {{ product.short_description or (product.description[:50] + '...' if product.description and product.description|length > 50 else product.description) }}
+                                </p>
+                                
+                                <div class="flex items-center justify-between mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-lg font-bold text-gray-900">${{ "%.2f"|format(product.price) }}</span>
+                                        {% if product.compare_at_price and product.compare_at_price > product.price %}
+                                            <span class="text-sm text-gray-500 line-through">${{ "%.2f"|format(product.compare_at_price) }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="flex gap-2">
+                                    <a href="{{ url_for('main.product_detail', slug=product.slug) }}" 
+                                       class="flex-1 text-center btn-secondary text-sm py-2">
+                                        View
+                                    </a>
+                                    {% if product.variants.first() %}
+                                        <button onclick="addToCart({{ product.variants.first().id }})" 
+                                                class="px-3 py-2 bg-accent text-white rounded-md hover:bg-red-600 transition-colors">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5-6m0 0h15.5M17 13v6a2 2 0 01-2 2H9a2 2 0 01-2-2v-6"></path>
+                                            </svg>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if products.pages > 1 %}
+                    <div class="mt-12 flex justify-center">
+                        <nav class="flex items-center space-x-1">
+                            {% if products.has_prev %}
+                                <a href="{{ url_for('main.shop', page=products.prev_num, **request.args) }}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-accent transition-colors">
+                                    Previous
+                                </a>
+                            {% endif %}
+                            
+                            {% for page_num in products.iter_pages() %}
+                                {% if page_num %}
+                                    {% if page_num != products.page %}
+                                        <a href="{{ url_for('main.shop', page=page_num, **request.args) }}" 
+                                           class="px-3 py-2 text-gray-500 hover:text-accent transition-colors">
+                                            {{ page_num }}
+                                        </a>
+                                    {% else %}
+                                        <span class="px-3 py-2 bg-accent text-white rounded-md">{{ page_num }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="px-3 py-2 text-gray-400">...</span>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if products.has_next %}
+                                <a href="{{ url_for('main.shop', page=products.next_num, **request.args) }}" 
+                                   class="px-3 py-2 text-gray-500 hover:text-accent transition-colors">
+                                    Next
+                                </a>
+                            {% endif %}
+                        </nav>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-16">
+                        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path>
+                        </svg>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No products found</h3>
+                        <p class="mt-1 text-sm text-gray-500">Try adjusting your search or filter criteria.</p>
+                        <div class="mt-6">
+                            <a href="{{ url_for('main.shop') }}" class="btn-primary">Browse All Products</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Filter Button -->
+    <div class="lg:hidden fixed bottom-4 right-4">
+        <button onclick="toggleMobileFilters()" class="bg-accent text-white p-4 rounded-full shadow-lg hover:bg-red-600 transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.207A1 1 0 013 6.5V4z"></path>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<script>
+    function toggleMobileFilters() {
+        // Mobile filter modal implementation would go here
+        alert('Mobile filters would open here');
+    }
+</script>
+{% endblock %}
